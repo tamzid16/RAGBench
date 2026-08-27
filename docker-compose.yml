@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ragbench}
+      POSTGRES_USER: ${POSTGRES_USER:-ragbench}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ragbench}
+    ports: ["5432:5432"]
+    volumes: ["ragbench_pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ragbench} -d ${POSTGRES_DB:-ragbench}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./apps/api
+    environment:
+      RAGBENCH_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ragbench}:${POSTGRES_PASSWORD:-ragbench}@postgres:5432/${POSTGRES_DB:-ragbench}
+      RAGBENCH_ENVIRONMENT: production
+      RAGBENCH_OLLAMA_BASE_URL: ${RAGBENCH_DOCKER_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      RAGBENCH_CORS_ORIGINS: ${RAGBENCH_CORS_ORIGINS:-["http://localhost:3000"]}
+      RAGBENCH_EXECUTION_MODE: worker
+    volumes:
+      - ragbench_uploads:/app/data/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports: ["8000:8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    build: ./apps/api
+    command: ["python", "-m", "ragbench.worker"]
+    environment:
+      RAGBENCH_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ragbench}:${POSTGRES_PASSWORD:-ragbench}@postgres:5432/${POSTGRES_DB:-ragbench}
+      RAGBENCH_ENVIRONMENT: production
+      RAGBENCH_EXECUTION_MODE: worker
+      RAGBENCH_OLLAMA_BASE_URL: ${RAGBENCH_DOCKER_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    volumes:
+      - ragbench_uploads:/app/data/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api}
+    ports: ["3000:3000"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  ragbench_pg:
+  ragbench_uploads:

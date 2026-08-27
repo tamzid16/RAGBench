@@ -1,0 +1,22 @@
+name: Dependency-light offline baseline
+chunking:
+  size: 500
+  overlap: 80
+embedding:
+  backend: hashing
+  model: hashing-256
+retrieval:
+  strategy: hybrid
+  top_k: 4
+  similarity_threshold: 0.0
+  vector_weight: 0.5
+  bm25_weight: 0.5
+reranking:
+  enabled: true
+  backend: lexical
+  model: lexical-overlap
+  candidate_multiplier: 3
+generation:
+  provider: extractive
+  model: extractive-evidence-baseline
+  temperature: 0

@@ -1,0 +1,10 @@
+{
+  "questions": [
+    {"question":"What trade-off does chunk size create?","reference_answer":"Small chunks improve localization but can lose context; large chunks preserve context but may dilute retrieval signal.","relevant_document_ids":[]},
+    {"question":"What signals does BM25 use?","reference_answer":"Term frequency, inverse document frequency, and document length normalization.","relevant_document_ids":[]},
+    {"question":"Why combine dense retrieval with BM25?","reference_answer":"To combine semantic similarity with exact lexical matching.","relevant_document_ids":[]},
+    {"question":"What does a cross-encoder reranker do?","reference_answer":"It jointly scores the query and candidate passage to reorder an initial candidate set.","relevant_document_ids":[]},
+    {"question":"How are Precision@K and Recall@K different?","reference_answer":"Precision@K measures the relevant fraction of retrieved results while Recall@K measures the fraction of known relevant items recovered.","relevant_document_ids":[]},
+    {"question":"Why should heuristic groundedness scores be labeled?","reference_answer":"Because lexical heuristics are diagnostic signals and do not guarantee semantic correctness.","relevant_document_ids":[]}
+  ]
+}
