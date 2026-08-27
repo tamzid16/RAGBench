@@ -1,0 +1,2 @@
+[console_scripts]
+ragbench = ragbench.cli:app
